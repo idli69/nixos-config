@@ -6,20 +6,45 @@
   ];
 
   # Bootloader
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
+  boot.loader = {
+    systemd-boot = {
+      enable = true;
+      configurationLimit = 3;
+    };
+
+    efi.canTouchEfiVariables = true;
+  };
 
   # Networking
-  networking.hostName = "jix";
-  networking.networkmanager.enable = true;
+  networking = {
+    hostName = "jix";
+    networkmanager.enable = true;
+  };
 
   # Locale
   time.timeZone = "Asia/Kolkata";
   i18n.defaultLocale = "en_US.UTF-8";
 
-  # Desktop
-  programs.sway.enable = true;
+  # Desktop: Hyprland
+  programs.hyprland = {
+    enable = true;
+    withUWSM = true;
+  };
+
   services.displayManager.ly.enable = true;
+
+  # Wayland support for Electron/Chromium apps
+  environment.sessionVariables.NIXOS_OZONE_WL = "1";
+
+  # AppImage support
+  programs.appimage = {
+    enable = true;
+    binfmt = true;
+  };
+
+  # Secret Service / GNOME Keyring
+  services.gnome.gnome-keyring.enable = true;
+  security.pam.services.ly.enableGnomeKeyring = true;
 
   # Audio
   services.pipewire = {
@@ -31,6 +56,7 @@
   security.rtkit.enable = true;
   services.libinput.enable = true;
 
+  # Git
   programs.git = {
     enable = true;
     config = {
@@ -49,11 +75,13 @@
     ];
   };
 
-  # Packages
+  # System packages
   environment.systemPackages = with pkgs; [
     # Desktop
     kitty
-    wofi
+    rofi
+    swaynotificationcenter
+    libnotify
     brave-origin
 
     # Editors
@@ -63,6 +91,7 @@
     # Nix development
     nil
     nixd
+    emmylua-ls
 
     # Rust development
     cargo
@@ -88,6 +117,16 @@
     # Archives
     zip
     unzip
+
+    # Secret Service
+    libsecret
+
+    # Applications
+    telegram-desktop
+
+    ytfzf
+    mpv
+    yt-dlp
   ];
 
   # Fonts
@@ -102,7 +141,7 @@
     ];
   };
 
-  # Nix
+  # Nix settings
   nix.settings = {
     experimental-features = [
       "nix-command"
@@ -110,6 +149,13 @@
     ];
 
     auto-optimise-store = true;
+  };
+
+  # Automatic garbage collection
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
   };
 
   # State version
