@@ -1,9 +1,4 @@
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+{ pkgs, ... }:
 
 {
   imports = [
@@ -18,18 +13,13 @@
   networking.hostName = "jix";
   networking.networkmanager.enable = true;
 
-  # Time and locale
+  # Locale
   time.timeZone = "Asia/Kolkata";
   i18n.defaultLocale = "en_US.UTF-8";
 
-  # Desktop environment
+  # Desktop
   programs.sway.enable = true;
-  services.displayManager.ly = {
-    enable = true;
-    settings = {
-      session_log = null;
-    };
-  };
+  services.displayManager.ly.enable = true;
 
   # Audio
   services.pipewire = {
@@ -37,10 +27,18 @@
     pulse.enable = true;
     alsa.enable = true;
   };
-  security.rtkit.enable = true;
 
-  # Input
+  security.rtkit.enable = true;
   services.libinput.enable = true;
+
+  programs.git = {
+    enable = true;
+    config = {
+      init.defaultBranch = "main";
+      user.name = "idli";
+      user.email = "idlidev69@gmail.com";
+    };
+  };
 
   # User
   users.users.idli = {
@@ -51,65 +49,66 @@
     ];
   };
 
-  # System packages
+  # Packages
   environment.systemPackages = with pkgs; [
     # Desktop
     kitty
     wofi
     brave-origin
 
-    # Editor
+    # Editors
     neovim
     zed-editor
 
-    # Development
-    git
+    # Nix development
     nil
     nixd
-    gcc
-    gnumake
+
+    # Rust development
     cargo
     rustc
+    gcc
+    gnumake
 
-    # Tree-sitter
+    # Treesitter
     tree-sitter
 
-    # CLI utilities
+    # CLI
+    gh
     wget
     curl
     ripgrep
     fd
-    tree
     eza
     bat
     fzf
     zoxide
+    tree
 
-    gh
-
-    # File utilities
-    unzip
+    # Archives
     zip
+    unzip
   ];
 
   # Fonts
   fonts = {
     enableDefaultPackages = true;
+
     packages = with pkgs; [
       noto-fonts
       noto-fonts-color-emoji
       liberation_ttf
-
       maple-mono.NF
     ];
   };
 
-  # Nix settings
+  # Nix
   nix.settings = {
     experimental-features = [
       "nix-command"
       "flakes"
     ];
+
     auto-optimise-store = true;
   };
 
