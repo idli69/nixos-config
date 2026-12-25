@@ -80,6 +80,12 @@
     ripgrep
     fd
     tree
+    eza
+    bat
+    fzf
+    zoxide
+
+    gh
 
     # File utilities
     unzip
