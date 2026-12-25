@@ -1,5 +1,5 @@
 {
-  description = "Jay's NixOS Configuration";
+  description = "Idli's NixOS Configuration";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";

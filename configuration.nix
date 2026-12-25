@@ -4,6 +4,7 @@
   imports = [
     ./hardware-configuration.nix
   ];
+
   # Boot
   boot.loader = {
     systemd-boot = {
@@ -12,6 +13,20 @@
     };
     efi.canTouchEfiVariables = true;
   };
+  boot.tmp.cleanOnBoot = true;
+
+  # Hardware (Celeron N4020, 4GB, eMMC)
+  hardware.enableRedistributableFirmware = true;
+  hardware.graphics = {
+    enable = true;
+    extraPackages = [ pkgs.intel-media-driver ];
+  };
+  zramSwap.enable = true;
+  services.fstrim.enable = true;
+  services.fwupd.enable = true;
+  services.thermald.enable = true;
+  services.power-profiles-daemon.enable = true;
+  services.journald.extraConfig = "SystemMaxUse=100M";
 
   # Networking
   networking = {
@@ -23,9 +38,28 @@
   time.timeZone = "Asia/Kolkata";
   i18n.defaultLocale = "en_US.UTF-8";
 
-  # Budgie Desktop
-  services.desktopManager.budgie.enable = true;
+  # Desktop
   services.displayManager.ly.enable = true;
+  programs.sway = {
+    enable = true;
+    wrapperFeatures.gtk = true;
+    extraPackages = with pkgs; [
+      fuzzel
+      mako
+      grim
+      slurp
+      wl-clipboard
+      cliphist
+      swaylock
+      swaybg
+      brightnessctl
+      libnotify
+    ];
+  };
+
+  # Files
+  programs.thunar.enable = true;
+  services.gvfs.enable = true;
 
   # Bluetooth
   hardware.bluetooth = {
@@ -35,26 +69,26 @@
   services.blueman.enable = true;
 
   # Audio
+  security.rtkit.enable = true;
   services.pipewire = {
     enable = true;
     pulse.enable = true;
     alsa.enable = true;
   };
-  security.rtkit.enable = true;
-  services.libinput.enable = true;
 
-  # Authentication
+  # Keyring
   programs.dconf.enable = true;
   services.gnome.gnome-keyring.enable = true;
-  security.pam.services.lightdm.enableGnomeKeyring = true;
+  security.pam.services.ly.enableGnomeKeyring = true;
 
-  # AppImage
-  programs.appimage = {
+  # Shell and tools
+  programs.fish.enable = true;
+  programs.zoxide.enable = true;
+  programs.neovim = {
     enable = true;
-    binfmt = true;
+    defaultEditor = true;
   };
 
-  # Git
   programs.git = {
     enable = true;
     config = {
@@ -67,6 +101,7 @@
   # User
   users.users.idli = {
     isNormalUser = true;
+    shell = pkgs.fish;
     extraGroups = [
       "wheel"
       "networkmanager"
@@ -75,49 +110,36 @@
 
   # Packages
   environment.systemPackages = with pkgs; [
-    # Terminal
+    # Apps
     kitty
-
-    # Browser
     brave-origin
+    kdePackages.okular
+    telegram-desktop
+    mpv
+    yt-dlp
+    ytfzf
+    pavucontrol
+    rclone
 
-    # Appearance
+    # Look
     papirus-icon-theme
     bibata-cursors
-    nwg-look
 
-    # Audio
-    pavucontrol
-
-    # Bluetooth
-    blueman
-
-    # Editors
-    neovim
-    zed-editor
-
-    # Nix Development
-    nil
+    # Coding
     nixd
+    nixfmt
     emmylua-ls
 
-    # CLI Utilities
+    # CLI
     gh
     wget
     curl
     eza
     fzf
-    zoxide
-
-    # Archives
+    ripgrep
+    fd
     zip
     unzip
-
-    # Applications
-    telegram-desktop
-    mpv
-    yt-dlp
-    ytfzf
   ];
 
   # Fonts
@@ -129,29 +151,25 @@
     maple-mono.NF
   ];
 
-  # Cursor
   environment.sessionVariables = {
+    NIXOS_OZONE_WL = "1";
     XCURSOR_THEME = "Bibata-Modern-Ice";
     XCURSOR_SIZE = "24";
   };
 
-  # Nix Settings
+  # Nix
   nix.settings = {
     experimental-features = [
       "nix-command"
       "flakes"
     ];
-
     auto-optimise-store = true;
   };
-
-  # Garbage Collection
   nix.gc = {
     automatic = true;
     dates = "weekly";
     options = "--delete-older-than 14d";
   };
 
-  # State Version
   system.stateVersion = "26.11";
 }
