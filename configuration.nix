@@ -4,14 +4,12 @@
   imports = [
     ./hardware-configuration.nix
   ];
-
-  # Bootloader
+  # Boot
   boot.loader = {
     systemd-boot = {
       enable = true;
       configurationLimit = 3;
     };
-
     efi.canTouchEfiVariables = true;
   };
 
@@ -25,26 +23,16 @@
   time.timeZone = "Asia/Kolkata";
   i18n.defaultLocale = "en_US.UTF-8";
 
-  # Desktop: Hyprland
-  programs.hyprland = {
-    enable = true;
-    withUWSM = true;
-  };
-
+  # Budgie Desktop
+  services.desktopManager.budgie.enable = true;
   services.displayManager.ly.enable = true;
 
-  # Wayland support for Electron/Chromium apps
-  environment.sessionVariables.NIXOS_OZONE_WL = "1";
-
-  # AppImage support
-  programs.appimage = {
+  # Bluetooth
+  hardware.bluetooth = {
     enable = true;
-    binfmt = true;
+    powerOnBoot = true;
   };
-
-  # Secret Service / GNOME Keyring
-  services.gnome.gnome-keyring.enable = true;
-  security.pam.services.ly.enableGnomeKeyring = true;
+  services.blueman.enable = true;
 
   # Audio
   services.pipewire = {
@@ -52,9 +40,19 @@
     pulse.enable = true;
     alsa.enable = true;
   };
-
   security.rtkit.enable = true;
   services.libinput.enable = true;
+
+  # Authentication
+  programs.dconf.enable = true;
+  services.gnome.gnome-keyring.enable = true;
+  security.pam.services.lightdm.enableGnomeKeyring = true;
+
+  # AppImage
+  programs.appimage = {
+    enable = true;
+    binfmt = true;
+  };
 
   # Git
   programs.git = {
@@ -75,73 +73,69 @@
     ];
   };
 
-  # System packages
+  # Packages
   environment.systemPackages = with pkgs; [
-    # Desktop
+    # Terminal
     kitty
-    rofi
-    swaynotificationcenter
-    libnotify
+
+    # Browser
     brave-origin
+
+    # Appearance
+    papirus-icon-theme
+    bibata-cursors
+    nwg-look
+
+    # Audio
+    pavucontrol
+
+    # Bluetooth
+    blueman
 
     # Editors
     neovim
     zed-editor
 
-    # Nix development
+    # Nix Development
     nil
     nixd
     emmylua-ls
 
-    # Rust development
-    cargo
-    rustc
-    gcc
-    gnumake
-
-    # Treesitter
-    tree-sitter
-
-    # CLI
+    # CLI Utilities
     gh
     wget
     curl
-    ripgrep
-    fd
     eza
-    bat
     fzf
     zoxide
-    tree
 
     # Archives
     zip
     unzip
 
-    # Secret Service
-    libsecret
-
     # Applications
     telegram-desktop
-
-    ytfzf
     mpv
     yt-dlp
+    ytfzf
   ];
 
   # Fonts
-  fonts = {
-    enableDefaultPackages = true;
+  fonts.packages = with pkgs; [
+    noto-fonts
+    noto-fonts-color-emoji
+    liberation_ttf
+    inter
+    maple-mono.NF
+  ];
 
-    packages = with pkgs; [
-      noto-fonts
-      noto-fonts-color-emoji
-      liberation_ttf
-      maple-mono.NF
-    ];
+  # Cursor
+  environment.sessionVariables = {
+    XCURSOR_THEME = "Bibata-Modern-Ice";
+    XCURSOR_SIZE = "24";
   };
 
-  # Nix settings
+  # Nix Settings
   nix.settings = {
     experimental-features = [
       "nix-command"
@@ -151,13 +145,13 @@
     auto-optimise-store = true;
   };
 
-  # Automatic garbage collection
+  # Garbage Collection
   nix.gc = {
     automatic = true;
     dates = "weekly";
     options = "--delete-older-than 14d";
   };
 
-  # State version
+  # State Version
   system.stateVersion = "26.11";
 }
